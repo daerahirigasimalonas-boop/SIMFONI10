@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>SIMFONI | DINAS CIPTA KARYA & SDA SULTENG</title>
+    <link rel="icon" type="image/png" href="./logo-sulteng.png" />
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script>
+      const chatEndpoint = window.__CIKASDA_CHAT_URL__ || '/api/gemini/chat';
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        const url = typeof input === 'string' ? input : input?.url;
+        if (url === '/api/gemini/chat' || url === '/api/gemini/chat/') {
+          return originalFetch(chatEndpoint, init);
+        }
+        return originalFetch(input, init);
+      };
+    </script>
+    <script type="module" crossorigin src="./assets/index-CTKuVXKq.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-hC51PiJE.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+

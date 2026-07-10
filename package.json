@@ -1,0 +1,9 @@
+{
+  "name": "sicikasda-prod",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "build": "node scripts/build-public.cjs"
+  }
+}
