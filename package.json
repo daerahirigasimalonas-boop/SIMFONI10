@@ -5,5 +5,8 @@
   "scripts": {
     "start": "node server.cjs",
     "build": "node scripts/build-public.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.0"
   }
 }

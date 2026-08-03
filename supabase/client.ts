@@ -1,6 +1,6 @@
 // Supabase query helpers for SI-CIKASDA
 
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type {
   Asset,
   MaintenanceRecord,
@@ -10,7 +10,7 @@ import type {
 } from './types/index';
 
 export class CikasdasupabseService {
-  private supabase;
+  private supabase: SupabaseClient;
 
   constructor(url: string, key: string) {
     this.supabase = createClient(url, key);
@@ -193,10 +193,12 @@ export class CikasdasupabseService {
    * Mendapatkan statistik untuk satu DI
    */
   async getDistrictStats(districtId: number) {
-    const { data: assets } = await this.supabase
+    const { data } = await this.supabase
       .from('assets')
       .select('condition, status')
       .eq('irrigation_district_id', districtId);
+
+    const assets = data as Asset[] | null;
 
     const stats = {
       total_assets: assets?.length || 0,
@@ -251,17 +253,19 @@ export class CikasdasupabseService {
    * Mendapatkan dashboard summary untuk satu organisasi
    */
   async getDashboardSummary(orgId: number) {
-    const { data: districts } = await this.supabase
+    const { data: districtsData } = await this.supabase
       .from('irrigation_districts')
       .select('id')
       .eq('organization_id', orgId);
 
-    const districtIds = districts?.map((d) => d.id) || [];
+    const districtIds = (districtsData as IrrigationDistrict[] | null)?.map((d) => d.id) || [];
 
-    const { data: assets } = await this.supabase
+    const { data: assetsData } = await this.supabase
       .from('assets')
       .select('condition, status')
       .in('irrigation_district_id', districtIds);
+
+    const assets = assetsData as Asset[] | null;
 
     const { data: pendingMaintenance } = await this.supabase
       .from('maintenance_records')
@@ -275,7 +279,7 @@ export class CikasdasupabseService {
     return {
       total_districts: districtIds.length,
       total_assets: assets?.length || 0,
-      critical_assets: assets?.filter((a) => a.condition === 'damaged').length || 0,
+      critical_assets: assets?.filter((a: Asset) => a.condition === 'damaged').length || 0,
       pending_maintenance: pendingMaintenance?.length || 0,
     };
   }
@@ -307,12 +311,12 @@ export class CikasdasupabseService {
    * Mendapatkan activity log
    */
   async getActivityLog(orgId: number, limit = 50) {
-    const { data: users } = await this.supabase
+    const { data: usersData } = await this.supabase
       .from('users')
       .select('id')
       .eq('organization_id', orgId);
 
-    const userIds = users?.map((u) => u.id) || [];
+    const userIds = (usersData as User[] | null)?.map((u) => u.id) || [];
 
     return this.supabase
       .from('activity_logs')
